@@ -20,11 +20,16 @@ def client(monkeypatch):
 
 
 def test_unregister_removes_participant_and_frees_spots(client):
+    # Arrange
+    email = "student+1@example.com"
+
+    # Act
     response = client.delete(
         "/activities/Test%20Activity/signup",
-        params={"email": "student+1@example.com"},
+        params={"email": email},
     )
 
+    # Assert
     assert response.status_code == 200
     activity = client.get("/activities").json()["Test Activity"]
     assert activity["participants"] == ["other@example.com"]
@@ -39,8 +44,10 @@ def test_unregister_removes_participant_and_frees_spots(client):
     ],
 )
 def test_unregister_missing_activity_or_participant(client, activity, email, detail):
+    # Act
     response = client.delete(f"/activities/{activity}/signup", params={"email": email})
 
+    # Assert
     assert response.status_code == 404
     assert response.json()["detail"] == detail
     assert activities["Test Activity"]["participants"] == [
